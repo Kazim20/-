@@ -1,38 +1,17 @@
-def rc4(text, key, n):
-    N = 2 ** n
-    S = list(range(N))
-    T = []
+def rc4(text, key): S = list(range(256)) j = 0
+for i in range(256):
+    j = (j + S[i] + key[i % len(key)]) % 256
+    S[i], S[j] = S[j], S[i]
 
-    for i in range(N):
-        T.append(key[i % len(key)])
+i = j = 0
+result = []
 
-    j = 0
-    for i in range(N):
-        j = (j + S[i] + T[i]) % N
-        S[i], S[j] = S[j], S[i]
+for x in text:
+    i = (i + 1) % 256
+    j = (j + S[i]) % 256
+    S[i], S[j] = S[j], S[i]
+    result.append(x ^ S[(S[i] + S[j]) % 256])
 
-    i = 0
-    j = 0
-    k_list = []
-
-    for x in range(len(text)):
-        i = (i + 1) % N
-        j = (j + S[i]) % N
-        S[i], S[j] = S[j], S[i]
-        temp = (S[i] + S[j]) % N
-        k = S[temp]
-        k_list.append(k)
-
-    c = []
-    for i in range(len(text)):
-        c.append(text[i] ^ k_list[i])
-
-    return c, k_list
-
-text = [5, 12, 8, 6, 7, 10, 3]
-key  = [11, 4, 9, 2, 13]
-n    = 4
-
-cipher, ks = rc4(text, key, n)
-print("K:", ks)
-print("C:", cipher)
+return result
+text = [1, 2, 3, 4] key = [5, 6, 7]
+print(rc4(text, key))
